@@ -1,30 +1,27 @@
 class Solution {
-public:
-    vector<string> ans;
+    static constexpr const char* KEYS[10] = {
+        "", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"
+    };
 
-    void solve(int idx, string &digits, vector<string> &mp, string curr) {
-        if (idx == digits.size()) {
-            ans.push_back(curr);
+    void backtrack(const string& digits, int idx, string& curr, vector<string>& res) {
+        if (idx == (int)digits.size()) {
+            res.push_back(curr);
             return;
         }
-
-        string letters = mp[digits[idx] - '0'];
-
-        for (char ch : letters) {
-            solve(idx + 1, digits, mp, curr + ch);
+        for (const char* p = KEYS[digits[idx] - '0']; *p != '\0'; ++p) {
+            curr.push_back(*p);
+            backtrack(digits, idx + 1, curr, res);
+            curr.pop_back();
         }
     }
 
+public:
     vector<string> letterCombinations(string digits) {
         if (digits.empty()) return {};
-
-        vector<string> mp = {
-            "", "", "abc", "def", "ghi",
-            "jkl", "mno", "pqrs", "tuv", "wxyz"
-        };
-
-        solve(0, digits, mp, "");
-
-        return ans;
+        vector<string> res;
+        string curr;
+        curr.reserve(digits.size());
+        backtrack(digits, 0, curr, res);
+        return res;
     }
 };
