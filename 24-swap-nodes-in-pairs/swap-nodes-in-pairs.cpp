@@ -1,35 +1,16 @@
-/**
- * Definition for singly-linked list.
- * struct ListNode {
- *     int val;
- *     ListNode *next;
- *     ListNode() : val(0), next(nullptr) {}
- *     ListNode(int x) : val(x), next(nullptr) {}
- *     ListNode(int x, ListNode *next) : val(x), next(next) {}
- * };
- */
-
 class Solution {
 public:
     ListNode* swapPairs(ListNode* head) {
-
-        ListNode* dummy = new ListNode(0);
-        dummy->next = head;
-
-        ListNode* prev = dummy;
-
-        while (prev->next != NULL && prev->next->next != NULL) {
-
-            ListNode* first = prev->next;
-            ListNode* second = first->next;
-
-            first->next = second->next;
-            second->next = first;
-            prev->next = second;
-
-            prev = first;
+        ListNode tem(0, head);
+        ListNode* a = &tem;
+        while (a->next && a->next->next) {
+            ListNode* b = a->next;
+            ListNode* c = b->next;
+            b->next = c->next;
+            c->next = b;
+            a->next = c;
+            a = b;
         }
-
-        return dummy->next;
+        return tem.next;
     }
 };
