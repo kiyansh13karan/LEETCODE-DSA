@@ -1,46 +1,22 @@
-/**
- * Definition for singly-linked list.
- * struct ListNode {
- *     int val;
- *     ListNode *next;
- *     ListNode() : val(0), next(nullptr) {}
- *     ListNode(int x) : val(x), next(nullptr) {}
- *     ListNode(int x, ListNode *next) : val(x), next(next) {}
- * };
- */
-
 class Solution {
 public:
-    struct Compare {
-        bool operator()(ListNode* a, ListNode* b) {
-            return a->val > b->val;
-        }
-    };
-
     ListNode* mergeKLists(vector<ListNode*>& lists) {
-
-        priority_queue<ListNode*, vector<ListNode*>, Compare> pq;
-
-        for (auto node : lists) {
-            if (node != NULL)
-                pq.push(node);
+        auto cmp = [](ListNode* a, ListNode* b) {
+            return a->val > b->val;
+        };
+        priority_queue<ListNode*, vector<ListNode*>, decltype(cmp)> pq(cmp);
+        for (auto a : lists) {
+            if (a) pq.push(a);
         }
-
-        ListNode* dummy = new ListNode(-1);
-        ListNode* tail = dummy;
-
+        ListNode tem(0);
+        ListNode* c = &tem;
         while (!pq.empty()) {
-
-            ListNode* node = pq.top();
+            ListNode* b = pq.top();
             pq.pop();
-
-            tail->next = node;
-            tail = tail->next;
-
-            if (node->next != NULL)
-                pq.push(node->next);
+            c->next = b;
+            c = c->next;
+            if (b->next) pq.push(b->next);
         }
-
-        return dummy->next;
+        return tem.next;
     }
 };
