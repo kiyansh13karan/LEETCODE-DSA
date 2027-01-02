@@ -1,56 +1,43 @@
 class Solution {
 public:
     vector<int> findSubstring(string s, vector<string>& words) {
-        vector<int> ans;
+        vector<int> res;
+        int n = s.size(), wordCount = words.size(), wordLen = words[0].size();
+        if (n < wordCount * wordLen) return res;
 
-        if (s.empty() || words.empty())
-            return ans;
+        unordered_map<string_view, int> need;
+        for (const string& w : words) {
+            need[w]++;
+        }
 
-        unordered_map<string, int> mp;
+        string_view sv(s);
+        for (int offset = 0; offset < wordLen; ++offset) {
+            unordered_map<string_view, int> seen;
+            int left = offset, count = 0;
 
-        for (string word : words)
-            mp[word]++;
+            for (int right = offset; right + wordLen <= n; right += wordLen) {
+                string_view w = sv.substr(right, wordLen);
+                auto it = need.find(w);
 
-        int wordLen = words[0].size();
-        int wordCount = words.size();
-        int totalLen = wordLen * wordCount;
-
-        for (int i = 0; i < wordLen; i++) {
-            unordered_map<string, int> window;
-            int left = i, count = 0;
-
-            for (int right = i; right + wordLen <= s.size(); right += wordLen) {
-
-                string word = s.substr(right, wordLen);
-
-                if (mp.count(word)) {
-                    window[word]++;
-                    count++;
-
-                    while (window[word] > mp[word]) {
-                        string leftWord = s.substr(left, wordLen);
-                        window[leftWord]--;
-                        left += wordLen;
-                        count--;
-                    }
-
-                    if (count == wordCount) {
-                        ans.push_back(left);
-
-                        string leftWord = s.substr(left, wordLen);
-                        window[leftWord]--;
-                        left += wordLen;
-                        count--;
-                    }
-
-                } else {
-                    window.clear();
+                if (it == need.end()) {
+                    seen.clear();
                     count = 0;
                     left = right + wordLen;
+                } else {
+                    seen[w]++;
+                    count++;
+                    while (seen[w] > it->second) {
+                        string_view leftWord = sv.substr(left, wordLen);
+                        seen[leftWord]--;
+                        count--;
+                        left += wordLen;
+                    }
+                    if (count == wordCount) {
+                        res.push_back(left);
+                    }
                 }
             }
         }
-
-        return ans;
+        return res;
     }
 };
